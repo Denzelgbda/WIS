@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Infiltratie Systemen Project - Interactief Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .progress-bar { transition: width 0.8s ease-in-out; }
+        .stat-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
+        .edit-input { 
+            background: transparent; 
+            border: 2px solid transparent; 
+            transition: all 0.2s ease;
+        }
+        .edit-input:hover { 
+            border-color: #e5e7eb; 
+            background: #f9fafb;
+        }
+        .edit-input:focus { 
+            border-color: #3b82f6; 
+            background: white;
+            outline: none;
+        }
+        .status-badge {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="gradient-bg text-white py-12">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold mb-4">Water Infiltratie Systemen Project</h1>
+                <p class="text-xl opacity-90">Interactief overzicht van toegezegde deelname per systeem type</p>
+                <div class="mt-6 inline-flex items-center bg-white/20 rounded-full px-6 py-2">
+                    <div class="w-3 h-3 bg-blue-400 rounded-full mr-3"></div>
+                    <select id="statusSelect" class="bg-transparent text-white text-sm font-medium border-none outline-none cursor-pointer">
+                        <option value="Data verzameling voltooid" class="text-gray-900">Data verzameling voltooid</option>
+                        <option value="Data verzameling lopende" class="text-gray-900">Data verzameling lopende</option>
+                        <option value="Project gestart" class="text-gray-900">Project gestart</option>
+                        <option value="In voorbereiding" class="text-gray-900">In voorbereiding</option>
+                        <option value="Afgerond" class="text-gray-900">Afgerond</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bewerkingsmodus Toggle -->
+    <div class="max-w-6xl mx-auto px-6 -mt-4 mb-8">
+        <div class="text-center">
+            <button id="editToggle" class="bg-white text-gray-700 px-6 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 font-medium">
+                📝 Bewerken inschakelen
+            </button>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-6 -mt-8">
+        <!-- Hoofdstatistieken -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <!-- Totaal Projectgebied -->
+            <div class="stat-card bg-white rounded-xl p-8 card-shadow">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-gray-500 text-sm font-medium uppercase tracking-wide mb-2">Totaal Projectgebied</h3>
+                <input type="number" id="totalArea" value="402.397" step="0.001" class="edit-input text-3xl font-bold text-gray-900 mb-1 w-full rounded-lg px-2 py-1" readonly>
+                <p class="text-gray-600 text-sm">hectare</p>
+            </div>
+
+            <!-- Totaal Toegezegd -->
+            <div class="stat-card bg-white rounded-xl p-8 card-shadow">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-gray-500 text-sm font-medium uppercase tracking-wide mb-2">Totaal Toegezegd WIS</h3>
+                <p id="totalWIS" class="text-3xl font-bold text-gray-900 mb-1">92,1343</p>
+                <p class="text-gray-600 text-sm">hectare (automatisch berekend)</p>
+            </div>
+
+            <!-- Deelname Percentage -->
+            <div class="stat-card bg-white rounded-xl p-8 card-shadow">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="text-gray-500 text-sm font-medium uppercase tracking-wide mb-2">Deelname Percentage</h3>
+                <p id="participationPercentage" class="text-3xl font-bold text-gray-900 mb-1">22,9%</p>
+                <p class="text-gray-600 text-sm">van totaal gebied</p>
+            </div>
+        </div>
+
+        <!-- Systeem Types Vergelijking -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-8 text-center">Verdeling per Systeem Type</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- PWIS -->
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">PWIS</h3>
+                            <p class="text-sm text-gray-600">Passieve Water Infiltratie Systeem</p>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center">
+                                <input type="number" id="pwisArea" value="26.9533" step="0.0001" class="edit-input text-2xl font-bold text-gray-900 rounded-lg px-2 py-1 w-32" readonly>
+                                <span class="text-2xl font-bold text-gray-900 ml-1">ha</span>
+                            </div>
+                            <span id="pwisPercentage" class="text-sm font-medium text-blue-600">29,2%</span>
+                        </div>
+                        <div class="w-full bg-blue-200 rounded-full h-3">
+                            <div id="pwisProgressBar" class="progress-bar bg-blue-500 h-3 rounded-full" style="width: 29.2%"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-700">Van totaal toegezegde WIS oppervlakte</p>
+                </div>
+
+                <!-- AWIS -->
+                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">AWIS</h3>
+                            <p class="text-sm text-gray-600">Actieve Water Infiltratie Systeem</p>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center">
+                                <input type="number" id="awisArea" value="65.18" step="0.01" class="edit-input text-2xl font-bold text-gray-900 rounded-lg px-2 py-1 w-32" readonly>
+                                <span class="text-2xl font-bold text-gray-900 ml-1">ha</span>
+                            </div>
+                            <span id="awisPercentage" class="text-sm font-medium text-green-600">70,8%</span>
+                        </div>
+                        <div class="w-full bg-green-200 rounded-full h-3">
+                            <div id="awisProgressBar" class="progress-bar bg-green-500 h-3 rounded-full" style="width: 70.8%"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-700">Van totaal toegezegde WIS oppervlakte</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Samenvatting Tabel -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Gedetailleerd Overzicht</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b-2 border-gray-200">
+                            <th class="text-left py-4 px-4 font-semibold text-gray-900">Categorie</th>
+                            <th class="text-right py-4 px-4 font-semibold text-gray-900">Oppervlakte (ha)</th>
+                            <th class="text-right py-4 px-4 font-semibold text-gray-900">Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr class="hover:bg-gray-50">
+                            <td class="py-4 px-4 font-medium text-gray-900">Totaal Projectgebied</td>
+                            <td id="tableTotalArea" class="py-4 px-4 text-right text-gray-900">402,397</td>
+                            <td class="py-4 px-4 text-right text-gray-600">100%</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 bg-blue-50">
+                            <td class="py-4 px-4 font-medium text-gray-900">Totaal WIS Toegezegd</td>
+                            <td id="tableTotalWIS" class="py-4 px-4 text-right text-gray-900 font-semibold">92,1343</td>
+                            <td id="tableParticipationPercentage" class="py-4 px-4 text-right text-blue-600 font-semibold">22,9%</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="py-4 px-4 text-gray-700 pl-8">└ PWIS (Passief)</td>
+                            <td id="tablePWIS" class="py-4 px-4 text-right text-gray-700">26,9533</td>
+                            <td id="tablePWISPercentage" class="py-4 px-4 text-right text-gray-600">6,7%</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="py-4 px-4 text-gray-700 pl-8">└ AWIS (Actief)</td>
+                            <td id="tableAWIS" class="py-4 px-4 text-right text-gray-700">65,18</td>
+                            <td id="tableAWISPercentage" class="py-4 px-4 text-right text-gray-600">16,2%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center py-8 border-t border-gray-200">
+            <p class="text-gray-600 text-sm">
+                Gegenereerd op <span id="currentDate"></span> • Water Infiltratie Systemen Project
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let isEditMode = false;
+
+        // Elementen ophalen
+        const editToggle = document.getElementById('editToggle');
+        const totalAreaInput = document.getElementById('totalArea');
+        const pwisAreaInput = document.getElementById('pwisArea');
+        const awisAreaInput = document.getElementById('awisArea');
+
+        // Berekeningen uitvoeren
+        function calculateValues() {
+            const totalArea = parseFloat(totalAreaInput.value) || 0;
+            const pwisArea = parseFloat(pwisAreaInput.value) || 0;
+            const awisArea = parseFloat(awisAreaInput.value) || 0;
+            
+            const totalWIS = pwisArea + awisArea;
+            const participationPercentage = totalArea > 0 ? (totalWIS / totalArea * 100) : 0;
+            const pwisPercentageOfWIS = totalWIS > 0 ? (pwisArea / totalWIS * 100) : 0;
+            const awisPercentageOfWIS = totalWIS > 0 ? (awisArea / totalWIS * 100) : 0;
+            const pwisPercentageOfTotal = totalArea > 0 ? (pwisArea / totalArea * 100) : 0;
+            const awisPercentageOfTotal = totalArea > 0 ? (awisArea / totalArea * 100) : 0;
+
+            // Waarden updaten
+            document.getElementById('totalWIS').textContent = totalWIS.toLocaleString('nl-NL', {minimumFractionDigits: 4, maximumFractionDigits: 4});
+            document.getElementById('participationPercentage').textContent = participationPercentage.toFixed(1) + '%';
+            document.getElementById('pwisPercentage').textContent = pwisPercentageOfWIS.toFixed(1) + '%';
+            document.getElementById('awisPercentage').textContent = awisPercentageOfWIS.toFixed(1) + '%';
+
+            // Progress bars updaten
+            document.getElementById('pwisProgressBar').style.width = pwisPercentageOfWIS.toFixed(1) + '%';
+            document.getElementById('awisProgressBar').style.width = awisPercentageOfWIS.toFixed(1) + '%';
+
+            // Tabel updaten
+            document.getElementById('tableTotalArea').textContent = totalArea.toLocaleString('nl-NL', {minimumFractionDigits: 3, maximumFractionDigits: 3});
+            document.getElementById('tableTotalWIS').textContent = totalWIS.toLocaleString('nl-NL', {minimumFractionDigits: 4, maximumFractionDigits: 4});
+            document.getElementById('tableParticipationPercentage').textContent = participationPercentage.toFixed(1) + '%';
+            document.getElementById('tablePWIS').textContent = pwisArea.toLocaleString('nl-NL', {minimumFractionDigits: 4, maximumFractionDigits: 4});
+            document.getElementById('tableAWIS').textContent = awisArea.toLocaleString('nl-NL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('tablePWISPercentage').textContent = pwisPercentageOfTotal.toFixed(1) + '%';
+            document.getElementById('tableAWISPercentage').textContent = awisPercentageOfTotal.toFixed(1) + '%';
+        }
+
+        // Bewerkingsmodus toggle
+        editToggle.addEventListener('click', function() {
+            isEditMode = !isEditMode;
+            
+            if (isEditMode) {
+                editToggle.textContent = '💾 Opslaan en vergrendelen';
+                editToggle.classList.add('bg-green-500', 'text-white');
+                editToggle.classList.remove('bg-white', 'text-gray-700');
+                
+                // Inputs bewerkbaar maken
+                totalAreaInput.removeAttribute('readonly');
+                pwisAreaInput.removeAttribute('readonly');
+                awisAreaInput.removeAttribute('readonly');
+                
+                // Focus op eerste input
+                totalAreaInput.focus();
+            } else {
+                editToggle.textContent = '📝 Bewerken inschakelen';
+                editToggle.classList.remove('bg-green-500', 'text-white');
+                editToggle.classList.add('bg-white', 'text-gray-700');
+                
+                // Inputs vergrendelen
+                totalAreaInput.setAttribute('readonly', true);
+                pwisAreaInput.setAttribute('readonly', true);
+                awisAreaInput.setAttribute('readonly', true);
+            }
+        });
+
+        // Event listeners voor input changes
+        [totalAreaInput, pwisAreaInput, awisAreaInput].forEach(input => {
+            input.addEventListener('input', calculateValues);
+            input.addEventListener('change', calculateValues);
+        });
+
+        // Huidige datum weergeven
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('nl-NL', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        // Initiële berekening
+        calculateValues();
+
+        // Animatie voor progress bars bij laden
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                calculateValues();
+            }, 500);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9810d6646201b438',t:'MTc1ODE5ODQ0Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
